@@ -1488,6 +1488,7 @@ mark{background:#ffe38a;color:inherit;border-radius:3px;padding:0 .1rem}
 .sm-tab{flex:1;min-width:0;min-height:38px;padding:.1rem .15rem;border-radius:.6rem;border:1.5px solid var(--gold);background:transparent;color:#fff;font:inherit;font-size:.68rem;font-weight:700;line-height:1.1;cursor:pointer}
 .sm-tab--wide{flex:1 1 0;min-width:4.4rem}
 .sm-tab:not(.sm-tab--wide){flex:0 0 2.5rem;padding:.1rem 0}
+.sm-tab--mid:not(.sm-tab--wide){flex:0 0 3.7rem}
 .sm-tab--on{background:var(--gold);color:var(--navy)}
 .bs{display:flex;flex-direction:column;gap:.6rem}
 .bs__q{display:flex;flex-direction:column;gap:.25rem;font-weight:700;font-size:.9rem}
@@ -1668,3 +1669,9 @@ mark{background:#ffe38a;color:inherit;border-radius:3px;padding:0 .1rem}
 .sv-center::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--gap) 0,var(--gap) var(--L),var(--fill) var(--L),var(--fill) var(--H),var(--gap) var(--H),var(--gap) 100%)}
 .sv-center::-moz-range-thumb{width:calc(var(--tw) - 6px);height:calc(var(--tw) - 6px);border-radius:50%;background:var(--navy,#1b2a4e);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .sv-sl input:not(.sv-center){accent-color:var(--gold,#d4af37)}
+
+.sm-sharemaker__saved{margin-top:.6rem}.sm-sharemaker__saved summary{cursor:pointer;font-weight:700;padding:.3rem 0}.sm-sharemaker__list{list-style:none;margin:.3rem 0 0;padding:0;display:flex;flex-direction:column;gap:.35rem;max-height:18rem;overflow:auto}.sm-sharemaker__list .btn{width:100%;text-align:left}
+/* หน้าที่มีแถบเมนูเล็กบนหัว (ท่องจำคัมภีร์): ปุ่มย้อนกลับเหลือแต่ลูกศร เพื่อให้แถบ 3 อันไม่ล้นทับปุ่มตั้งค่า */
+.topbar:has(.sm-tabs) .topbar__back-t{display:none}
+.topbar:has(.sm-tabs) .topbar__brand{flex:0 0 auto}
+.topbar:has(.sm-tabs) .topbar__slot{flex:1 1 auto}
