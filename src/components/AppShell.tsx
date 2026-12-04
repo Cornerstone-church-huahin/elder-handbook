@@ -54,8 +54,8 @@ export default function AppShell() {
           </Link>
         ) : (
           <div className="topbar__brand">
-            <button type="button" className="topbar__back" onClick={() => navigate(-1)}>
-              <IconBack /> ย้อนกลับ
+            <button type="button" className="topbar__back" aria-label="ย้อนกลับ" onClick={() => navigate(-1)}>
+              <IconBack /> <span className="topbar__back-t">ย้อนกลับ</span>
             </button>
           </div>
         )}

@@ -101,7 +101,7 @@ const STD_ID = 'std'
  *  1) ข้อความ — แชร์เข้าแอปอื่น / ส่งไลน์ / คัดลอก
  *  2) ภาพการ์ด — ตกแต่งแบบแอปออกแบบ: ภาพจากเครื่อง + ปรับภาพ/ฟิลเตอร์ · สไตล์สำเร็จรูป ลวดลาย กรอบ · สีและรหัสสี · โลโก้ (เปลี่ยนเองได้)
  */
-export default function ShareVerseSheet({ refLabel, lines, onClose }: { refLabel: string; lines: ShareLine[]; onClose: () => void }) {
+export default function ShareVerseSheet({ refLabel, lines, onClose, startImage = false }: { refLabel: string; lines: ShareLine[]; onClose: () => void; /** เปิดที่แท็บ "แชร์เป็นภาพ" ทันที */ startImage?: boolean }) {
   const init = useRef(getSharePrefs()).current
   const [style, setStyle] = useState<ShareStyle>(init.style)
   const [logo, setLogo] = useState<string | undefined>(init.logo)
@@ -117,7 +117,7 @@ export default function ShareVerseSheet({ refLabel, lines, onClose }: { refLabel
   const [aiErr, setAiErr] = useState('')
   const abort = useRef<AbortController | null>(null)
   const photo = vi >= 0 ? versions[vi] : orig
-  const [main, setMain] = useState<Main>('text')
+  const [main, setMain] = useState<Main>(startImage ? 'image' : 'text')
   const [sub, setSub] = useState<Sub>('photo')
   const [sel, setSel] = useState<Pick>('text') // กลุ่มที่เลือกบนภาพตัวอย่าง (ข้อความ/โลโก้)
   const [msg, setMsg] = useState('')

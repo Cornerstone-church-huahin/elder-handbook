@@ -12,6 +12,7 @@ import { openPronEditor, words } from '../components/Spoken'
 import { parseRef } from '../data/bible'
 import MdLite from '../components/MdLite'
 import { speakMeaning } from '../lib/mdLite'
+import ShareMaker from '../components/ShareMaker'
 import SpiritField from '../components/SpiritField'
 import VerseInterpret from '../components/VerseInterpret'
 
@@ -117,7 +118,7 @@ export default function ScriptureMemorize({ nb, n }: { nb: NotebookApi; n: numbe
         <div className="sm-tabs" role="tablist" aria-label="เมนูท่องจำคัมภีร์">
           <button type="button" role="tab" aria-selected={tab === 'search'} className={`sm-tab sm-tab--wide${tab === 'search' ? ' sm-tab--on' : ''}`} onClick={() => setTab('search')}>🔎 ค้นหาข้อพระคัมภีร์</button>
           <button type="button" role="tab" aria-selected={tab === 'cats'} className={`sm-tab${tab === 'cats' ? ' sm-tab--on' : ''}`} onClick={() => setTab('cats')}>📖 หมวด</button>
-          <button type="button" role="tab" aria-selected={tab === 'three'} className={`sm-tab${tab === 'three' ? ' sm-tab--on' : ''}`} onClick={() => setTab('three')}>3</button>
+          <button type="button" role="tab" aria-selected={tab === 'three'} aria-label="สร้างภาพพระคัมภีร์สำหรับแชร์" className={`sm-tab sm-tab--mid${tab === 'three' ? ' sm-tab--on' : ''}`} id="sm-tab-share" onClick={() => setTab('three')}>🖼️ ภาพแชร์</button>
         </div>, slot)}
       <div hidden={tab !== 'search'}>
         <BibleSearchPanel
@@ -129,7 +130,7 @@ export default function ScriptureMemorize({ nb, n }: { nb: NotebookApi; n: numbe
           }}
         />
       </div>
-      {tab === 'three' && <p className="source-note sm-empty">แถบ 3 ยังว่างอยู่ — บอกได้ว่าอยากให้เป็นอะไร</p>}
+      {tab === 'three' && <ShareMaker saved={list.filter((p) => !p.deleted).sort((a, b) => a.title.localeCompare(b.title, 'th')).map((p) => ({ id: p.id, title: p.title, lines: parseLines(p) }))} />}
       <div hidden={tab !== 'cats'}>
       <NotebookCategoryBar
         icon={spaceOf(n)?.icon ?? '📖'}
