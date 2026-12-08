@@ -23,11 +23,12 @@ export interface NotePrayer {
   notes: string // บันทึกของผู้ปกครอง
   cheer: string // คำหนุนใจท้ายคำอธิษฐาน (ว่าง = สร้างให้อัตโนมัติ)
   keywords: string[]
+  tags: string[] // หัวข้อที่ผู้ใช้กำหนดเอง (สมุดข้อคิด)
   updated: number
   by?: string
   deleted?: boolean // ลบแล้ว (เก็บไว้เพื่อให้เครื่องอื่นรู้ว่าถูกลบ)
 }
-export type NoteInput = Pick<NotePrayer, 'title' | 'category' | 'refs' | 'story' | 'text' | 'notes'> & { cheer?: string }
+export type NoteInput = Pick<NotePrayer, 'title' | 'category' | 'refs' | 'story' | 'text' | 'notes'> & { cheer?: string; tags?: string[] }
 
 const KEY = 'khatha.prayerbook.v2'
 const OLD_KEY = 'khatha.prayerbook.v1'
@@ -45,6 +46,7 @@ export function normalize(x: Partial<NotePrayer> & { ref?: string }): NotePrayer
     notes: x.notes ?? '',
     cheer: x.cheer ?? '',
     keywords: Array.isArray(x.keywords) ? x.keywords : [],
+    tags: Array.isArray(x.tags) ? x.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 20) : [],
     updated: Number(x.updated) || 0,
     by: x.by,
     deleted: !!x.deleted,

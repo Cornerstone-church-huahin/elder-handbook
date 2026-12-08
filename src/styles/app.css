@@ -1675,3 +1675,28 @@ mark{background:#ffe38a;color:inherit;border-radius:3px;padding:0 .1rem}
 .topbar:has(.sm-tabs) .topbar__back-t{display:none}
 .topbar:has(.sm-tabs) .topbar__brand{flex:0 0 auto}
 .topbar:has(.sm-tabs) .topbar__slot{flex:1 1 auto}
+
+/* สมุดข้อคิด/คำคม */
+.in-label{display:block;font-weight:700;margin:.2rem 0 .15rem}
+.in-label small{font-weight:400;opacity:.75}
+.in-search__row{display:flex;gap:.4rem}
+.in-search__row input{flex:1;min-width:0}
+.in-form{display:flex;flex-direction:column;gap:.35rem}
+.in-form input[type=text],.in-form textarea,.in-search input,.in-taginput input{font:inherit;padding:.5rem;border:1.5px solid var(--navy,#1b2a4e);border-radius:.6rem;width:100%;box-sizing:border-box}
+.in-taginput{display:flex;flex-direction:column;gap:.3rem}
+.in-taginput__row{display:flex;gap:.4rem}
+.in-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin:.25rem 0}
+.in-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .55rem;border-radius:999px;background:rgba(212,175,55,.2);border:1px solid var(--gold);font:inherit;font-size:.85rem}
+.in-chip button{border:0;background:none;cursor:pointer;font:inherit;padding:0 0 0 .2rem}
+.in-chip--btn{cursor:pointer;min-height:2rem}
+.in-chip--on{background:var(--gold);color:#3a2a00;font-weight:700}
+.in-chips--filter{max-height:7.5rem;overflow:auto}
+.in-sug{display:flex;flex-wrap:wrap;gap:.3rem}
+.in-count{margin:.3rem 0 0}
+.in-list{list-style:none;margin:.5rem 0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.in-card{padding:.7rem .8rem;border:1.5px solid var(--gold);border-radius:.9rem;background:var(--surface,#fff)}
+.in-card__title{margin:0 0 .2rem;font-weight:700;font-size:.9rem;opacity:.8}
+.in-card__q{margin:0;padding-left:.7rem;border-left:4px solid var(--gold);font-size:1.05rem;line-height:1.65;white-space:pre-wrap}
+.in-card__src{margin:.3rem 0 0;font-size:.85rem;opacity:.75}
+.in-card__btns{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;align-items:center}
+.in-none{display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}
