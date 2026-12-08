@@ -70,7 +70,7 @@ await p.click('[aria-label="กลับไปหมวดทั้งหมด"
 check((await p.locator('.sm-cat').allTextContents()).some((t) => t.includes('ไม่มีหมวด') && t.includes('3 ข้อ')), 'delete category: verses kept under ไม่มีหมวด')
 
 // ---- สมุด 2 ----
-await p.goto(URL + '#/notebook/2'); await p.waitForSelector('.nb-bar')
-check((await p.textContent('h1')).includes('สมุด 2') && await p.locator('.nb-card').count() === 0, 'สมุด 2 is separate and empty (same system as prayer notebook)')
+await p.goto(URL + '#/notebook/2'); await p.waitForSelector('.in-search')
+check((await p.textContent('h1')).includes('ข้อคิด') && await p.locator('.in-card').count() === 0, 'space 2 is the insights notebook (separate and empty) — details in test-insights.mjs')
 check(errs.length === 0, 'no JS errors ' + errs.join(';'))
 await b.close(); console.log(fail ? 'FAILED' : 'ALL PASSED'); process.exit(fail ? 1 : 0)

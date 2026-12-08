@@ -7,6 +7,7 @@ import { autoCheer } from '../lib/cheer'
 import { cleanStory, refsWithSuggest, scoreNote, useNotebookSpace, usePrayerNotebook, type NotebookApi, type NotePrayer } from '../lib/prayerNotebook'
 import { spaceOf } from '../lib/notebookSpaces'
 import ScriptureMemorize from './ScriptureMemorize'
+import InsightNotebook from './InsightNotebook'
 import type { SyncStatus } from '../lib/sync'
 import { speakableRef, useSpeech, type SpeechSection } from '../lib/speech'
 import { PrayerMode, useVerseTexts } from './Prayer'
@@ -27,7 +28,8 @@ export function NotebookSpacePage() {
 }
 function NotebookSpaceView({ n }: { n: number }) {
   const nb = useNotebookSpace(n)
-  return spaceOf(n)?.kind === 'scripture' ? <ScriptureMemorize nb={nb} n={n} /> : <NotebookView nb={nb} space={n} />
+  const kind = spaceOf(n)?.kind
+  return kind === 'scripture' ? <ScriptureMemorize nb={nb} n={n} /> : kind === 'insight' ? <InsightNotebook nb={nb} n={n} /> : <NotebookView nb={nb} space={n} />
 }
 
 function NotebookView({ nb, space }: { nb: NotebookApi; space?: number }) {
