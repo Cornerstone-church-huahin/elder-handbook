@@ -362,7 +362,7 @@ function CategoryView({ nb, cat, catNames, tts, picks, slot, onBack }: { nb: Not
                     <button type="button" className="mini edit-only sm-editbtn" aria-label={`แก้ไข ${p.title}`} onClick={() => startEdit(p)}>✏️</button>
                     <button type="button" className="mini edit-only" aria-label={`แก้คำอ่าน ${p.title}`} title="แก้คำอ่าน (เสียงอ่านผิด) — มีผลทั้งแอป" onClick={() => { const t = `${speakableRef(p.title)}. ${lines.map((l) => l.t).join(' ')}`; const w = words(t).find((x) => x.segment.trim()); openPronEditor({ text: t, start: w?.index ?? 0, end: (w?.index ?? 0) + (w?.segment.length ?? 0), full: true }) }}>🔤</button>
                     <button type="button" className={`mini${interp === p.id ? ' mini--on' : ''}`} aria-label={`ตีความ ${p.title}`} aria-expanded={interp === p.id} title="ตีความข้อนี้" onClick={() => setInterp(interp === p.id ? null : p.id)}>💡</button>
-                    <button type="button" className="mini" aria-label={`แชร์ ${p.title}`} onClick={() => setSharing(p)}>📤</button>
+                    <button type="button" className="mini" aria-label={`แชร์ ${p.title}`} title="สร้างภาพแชร์" onClick={() => setSharing(p)}>🖼️</button>
                     {delId === p.id
                       ? <span className="edit-only"><button type="button" className="btn btn--danger" onClick={() => { if (cur === p.id) tts.stop(); nb.remove(p.id); setDelId(null) }}>ลบ</button> <button type="button" className="btn btn--ghost" onClick={() => setDelId(null)}>ไม่ลบ</button></span>
                       : <button type="button" className="mini edit-only" aria-label={`ลบ ${p.title}`} onClick={() => setDelId(p.id)}>🗑️</button>}

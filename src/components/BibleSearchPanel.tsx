@@ -168,7 +168,7 @@ export default function BibleSearchPanel({ categories, onSave }: { categories: s
                 {v && v.length > 0 && (
                   <button type="button" className="mini edit-only" disabled={saved[t]} onClick={() => { const ok = onSave(cat, t, v); setSaved({ ...saved, [t]: true }); setNote(ok ? `เก็บ ${t} แล้ว` : `${t} มีอยู่ในหมวดนี้แล้ว`) }}>{saved[t] ? '✅ เก็บแล้ว' : '💾 เก็บข้อนี้'}</button>
                 )}
-                {v && v.length > 0 && <button type="button" className="mini" aria-label={`แชร์ ${t}`} onClick={() => setSharing({ ref: t, lines: v })}>📤 แชร์</button>}
+                {v && v.length > 0 && <button type="button" className="mini" aria-label={`แชร์ ${t}`} onClick={() => setSharing({ ref: t, lines: v })}>🖼️ แชร์</button>}
                 <button type="button" className="mini" aria-label={`ลบการ์ด ${t}`} onClick={() => removeTag(t)}>🗑️ ลบ</button>
               </div>
             </li>
