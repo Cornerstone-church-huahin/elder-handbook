@@ -13,6 +13,7 @@ import { parseRef } from '../data/bible'
 import MdLite from '../components/MdLite'
 import { speakMeaning } from '../lib/mdLite'
 import ShareMaker from '../components/ShareMaker'
+import AddVerseCard from '../components/AddVerseCard'
 import SpiritField from '../components/SpiritField'
 import VerseInterpret from '../components/VerseInterpret'
 
@@ -61,6 +62,7 @@ export default function ScriptureMemorize({ nb, n }: { nb: NotebookApi; n: numbe
   const picks = useListenPicks(`scripture${n}`)
   const catPicks = useListenPicks(`scriptureCats${n}`) // ติ๊กเลือกหมวดที่จะฟัง (เรียงตามลำดับที่ติ๊ก)
   const [mode, setMode] = useListenMode()
+  const [addNote, setAddNote] = useState('')
   const [catQueue, setCatQueue] = useState<string[]>([]) // หมวดที่กำลังเล่น (ลำดับ)
   const [cur, setCur] = useState<string | null>(null) // ข้อที่กำลังอ่าน
   const [sel, setSel] = useState(ALL)
@@ -89,6 +91,14 @@ export default function ScriptureMemorize({ nb, n }: { nb: NotebookApi; n: numbe
     if (openId === id) setOpenId(null)
   }
 
+  // หมวดตั้งต้นของข้อใหม่: หมวดที่เลือกกรองอยู่ → หมวดที่บันทึกล่าสุด → หมวดแรก
+  const addCat = (() => {
+    const names = cats.cats.map((c) => c.name)
+    if (sel !== ALL && sel !== NONE && names.includes(sel)) return sel
+    let last = ''
+    try { last = localStorage.getItem('khatha.sm.lastCat') ?? '' } catch { /* ignore */ }
+    return names.includes(last) ? last : names[0] ?? ''
+  })()
   const catKey = (c: { id: string; name: string }) => c.id
   const itemsOfCat = (name: string) => list.filter((p) => p.category === name).sort((a, b) => a.id.localeCompare(b.id))
   const allCatRows = [...cats.cats.map((c) => ({ id: c.id, name: c.name })), ...(noneCount > 0 ? [{ id: NONE, name: '' }] : [])]
@@ -144,6 +154,9 @@ export default function ScriptureMemorize({ nb, n }: { nb: NotebookApi; n: numbe
         onRename={(c, name) => rename(c.id, c.name, name)}
         onRemove={(c) => removeCat(c.id, c.name)}
       />
+      {tab === 'cats' && <AddVerseCard nb={nb} cat={addCat} catNames={cats.cats.map((c) => c.name)} defaultOpen={false} hero
+        onSaved={(c, label) => { setAddNote(`✅ บันทึก “${label}” ในหมวด “${c || 'ไม่มีหมวด'}” แล้ว — แตะหมวดเพื่อดู`); window.setTimeout(() => setAddNote(''), 7000) }} />}
+      {addNote && <p className="nb-sync nb-sync--ok" role="status">{addNote}</p>}
       {playable.length > 0 && tts.supported && <div className="sm-bar" role="group" aria-label="ฟังทั้งหมวด">
         <VoiceModeNote />
         <ListenModeBox mode={mode} setMode={setMode} what="เรียงตามที่ติ๊ก · วนซ้ำ" />
@@ -202,38 +215,16 @@ export default function ScriptureMemorize({ nb, n }: { nb: NotebookApi; n: numbe
 }
 
 function CategoryView({ nb, cat, catNames, tts, picks, slot, onBack }: { nb: NotebookApi; cat: string; catNames: string[]; tts: ReturnType<typeof useSpeech>; picks: ReturnType<typeof useListenPicks>; slot: HTMLElement | null; onBack: () => void }) {
-  const [passage, setPassage] = useState<PickedPassage | null>(null)
-  const [spirit, setSpirit] = useState('') // ความหมายฝ่ายวิญญาณของข้อที่กำลังจะบันทึก
   const [spiritPlay, setSpiritPlay] = useState<string | null>(null) // การ์ดที่กำลังเล่นเฉพาะความหมายฝ่ายวิญญาณ (วนซ้ำจนกว่าจะกดหยุด)
   const [spiritEdit, setSpiritEdit] = useState<{ id: string; text: string } | null>(null) // แก้ความหมายบนการ์ดที่บันทึกแล้ว
   // ---- โครงหน้า: โซน 1 (ฟอร์มบันทึก) เป็นการ์ดเล็กที่คลายออกได้ · โซน 2 (ข้อที่บันทึกแล้ว) เป็นการ์ดย่อ/ขยายได้ ----
-  const [addOpen, setAddOpen] = useState(() => (nb.list ?? []).filter((x) => x.category === cat).length === 0)
   const [allOpen, setAllOpen] = useState(() => { try { return localStorage.getItem('khatha.sm.cards') === 'open' } catch { return false } }) // ค่าตั้งต้นของการ์ด: ย่อ
   const [flip, setFlip] = useState<Set<string>>(new Set()) // การ์ดที่สลับสถานะต่างจากค่าตั้งต้น
   const isOpen = (id: string) => (allOpen ? !flip.has(id) : flip.has(id))
   const toggleCard = (id: string) => setFlip((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const [mode, setMode] = useListenMode()
-  const [saveCat, setSaveCat] = useState(cat) // หมวดที่จะบันทึกเข้า (ตั้งต้น = หมวดที่เปิดอยู่)
-  useEffect(() => setSaveCat(cat), [cat])
-  const [manual, setManual] = useState('')
-  // ---- ✍️ เขียนเอง: พิมพ์/วางข้ออ้างอิงและข้อความเอง (เช่น ตามพระคัมภีร์เล่มที่ใช้อยู่) ----
-  const [custom, setCustom] = useState(false)
-  const [cLabel, setCLabel] = useState('')
-  const [cText, setCText] = useState('')
-  const cLines = cText.split('\n').map((x) => x.trim()).filter(Boolean)
-  const saveCustom = () => {
-    const title = cLabel.trim()
-    if (!title || !cLines.length) return
-    const r = parseRef(title)
-    const first = r?.verses[0] ?? 1
-    const nums = r && r.verses.length === cLines.length ? r.verses : cLines.map((_, i) => first + i)
-    nb.add({ title, category: saveCat, refs: [], story: '', cheer: spirit.trim(), text: cLines.map((t, i) => `${nums[i]}\t${t}`).join('\n'), notes: '' })
-    setCLabel(''); setCText(''); setSpirit(''); setCustom(false)
-    setNote(saveCat === cat ? '' : `✅ บันทึกแล้วในหมวด “${saveCat || 'ไม่มีหมวด'}”`)
-  }
   const [delId, setDelId] = useState<string | null>(null)
   const [cur, setCur] = useState<string | null>(null)
-  const [pickerKey, setPickerKey] = useState(0)
   const [sharing, setSharing] = useState<NotePrayer | null>(null)
   const [interp, setInterp] = useState<string | null>(null) // การ์ดที่เปิดแผงตีความอยู่
   // ---- แก้ไขการ์ด: เปลี่ยนข้อ/บท · แก้ข้อความแต่ละข้อ · ย้ายหมวด ----
@@ -259,17 +250,6 @@ function CategoryView({ nb, cat, catNames, tts, picks, slot, onBack }: { nb: Not
   const initialOf = (p: NotePrayer) => { const r = parseRef(p.title); return r && r.verses.length ? { book: r.book, ch: r.chapter, verses: r.verses } : undefined }
   const items = useMemo(() => (nb.list ?? []).filter((p) => p.category === cat).sort((a, b) => a.id.localeCompare(b.id)), [nb.list, cat])
   const active = tts.speaking || tts.paused
-
-  const content = passage ? (passage.lines.length ? passage.lines : manual.split('\n').map((x) => x.trim()).filter(Boolean)) : []
-  const save = () => {
-    if (!passage || !content.length) return
-    nb.add({ title: passage.label, category: saveCat, refs: [], story: '', cheer: spirit.trim(), text: (passage.lines.length ? passage.lines.map((t, i) => `${passage.verses[i]}\t${t}`) : content.map((t, i) => `${passage.verses[i] ?? passage.verses[0] + i}\t${t}`)).join('\n'), notes: '' })
-    setPassage(null)
-    setSpirit('')
-    setManual('')
-    setPickerKey(pickerKey + 1) // ล้างช่องเลือก เตรียมใส่ข้อถัดไป
-    setNote(saveCat === cat ? '' : `✅ บันทึกแล้วในหมวด “${saveCat || 'ไม่มีหมวด'}”`)
-  }
 
   // 🔁 ฟังวนซ้ำ: ข้ออ้างอิง → เนื้อข้อพระคัมภีร์ → ความหมายฝ่ายวิญญาณ → (วนกลับไปเริ่มที่ข้อพระคัมภีร์ใหม่) จนกว่าจะกดหยุด
   const playSpirit = (p: NotePrayer) => {
@@ -316,60 +296,8 @@ function CategoryView({ nb, cat, catNames, tts, picks, slot, onBack }: { nb: Not
           )}
         </div>, slot)}
 
-      {cat && <section className="card sm-add edit-only" aria-label="เพิ่มข้อพระคัมภีร์">
-        <button type="button" className="sm-add__head" id="sm-add-toggle" aria-expanded={addOpen} onClick={() => setAddOpen(!addOpen)}>
-          <b>➕ เพิ่มข้อพระคัมภีร์</b><span>{addOpen ? '▴ ย่อ' : '▾ คลายออกเพื่อบันทึก'}</span>
-        </button>
-        {addOpen && <div className="sm-add__body">
-        <div className="sv-row">
-          <button type="button" className={`btn ${custom ? 'btn--gold' : 'btn--ghost'}`} id="sm-custom-toggle" aria-pressed={custom} onClick={() => setCustom(!custom)}>✍️ เขียนเอง / วางข้อความเอง</button>
-        </div>
-        {custom ? (
-          <div className="sm-custom">
-            <p className="source-note">พิมพ์หรือวางข้อความเองได้ทุกข้อ (เช่น ตามพระคัมภีร์เล่มที่ใช้อยู่ หรือข้อความที่ไม่มีในฉบับ 1971) — แยกแต่ละข้อขึ้นบรรทัดใหม่</p>
-            {passage?.lines.length ? <button type="button" className="btn btn--ghost" id="sm-custom-fill" onClick={() => { setCLabel(passage.label); setCText(passage.lines.join('\n')) }}>📋 ใช้ข้อที่เลือกไว้ด้านล่างเป็นต้นแบบ แล้วแก้ไขเอง</button> : null}
-            <label>ข้ออ้างอิง / หัวข้อ
-              <input id="sm-custom-label" type="text" value={cLabel} onChange={(e) => setCLabel(e.target.value)} placeholder="เช่น สดุดี 127:1" />
-            </label>
-            <label>ข้อความ
-              <textarea id="sm-custom-text" rows={5} value={cText} onChange={(e) => setCText(e.target.value)} placeholder="พิมพ์หรือวางข้อความที่นี่ (หลายข้อ: บรรทัดละข้อ)" />
-            </label>
-            <SpiritField label={cLabel.trim()} lines={cLines.map((t, i) => ({ n: i + 1, t }))} value={spirit} onChange={setSpirit} idPrefix="spc" />
-          <label className="sm-savecat">💾 บันทึกเข้าหมวด
-          <select id="sm-savecat" aria-label="บันทึกเข้าหมวด" value={saveCat} onChange={(e) => setSaveCat(e.target.value)}>
-            <option value="">ไม่มีหมวด</option>
-            {[...catNames, ...(saveCat && !catNames.includes(saveCat) ? [saveCat] : [])].map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
-            <button type="button" className="btn btn--gold" id="sm-custom-save" disabled={!cLabel.trim() || !cLines.length} onClick={saveCustom}>💾 บันทึกข้อนี้</button>
-          </div>
-        ) : null}
-        <BiblePicker key={pickerKey} onChange={setPassage} />
-        <div className="sm-content" aria-live="polite">
-          <p className="sm-content__h">เนื้อหา</p>
-          {!passage ? <p className="source-note">เลือกเล่ม บท และแตะเลขข้อ เนื้อหาจะขึ้นที่นี่</p>
-            : passage.lines.length ? (
-              <ol className="sm-verses">
-                {passage.lines.map((t, i) => <li key={i} value={passage.verses[i]}>{t}</li>)}
-              </ol>
-            ) : (
-              <label className="sm-manual">
-                <span className="source-note">โหลดข้อความจากพระคัมภีร์ไม่ได้ (อาจไม่มีอินเทอร์เน็ต) — พิมพ์ข้อความเอง แยกแต่ละข้อขึ้นบรรทัดใหม่</span>
-                <textarea id="sm-manual" rows={4} value={manual} onChange={(e) => setManual(e.target.value)} />
-              </label>
-            )}
-        </div>
-        {!custom && <>
-            <SpiritField label={passage?.label ?? ''} lines={(passage?.lines ?? []).map((t, i) => ({ n: passage!.verses[i], t }))} value={spirit} onChange={setSpirit} autoFill idPrefix="sp" />
-          <label className="sm-savecat">💾 บันทึกเข้าหมวด
-          <select id="sm-savecat" aria-label="บันทึกเข้าหมวด" value={saveCat} onChange={(e) => setSaveCat(e.target.value)}>
-            <option value="">ไม่มีหมวด</option>
-            {[...catNames, ...(saveCat && !catNames.includes(saveCat) ? [saveCat] : [])].map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
-        <button type="button" className="btn btn--gold" disabled={!passage || !content.length} onClick={save}>💾 บันทึกข้อนี้</button></>}
-        </div>}
-      </section>}
+      {cat && <AddVerseCard nb={nb} cat={cat} catNames={catNames} defaultOpen={items.length === 0}
+        onSaved={(c) => setNote(c === cat ? '' : `✅ บันทึกแล้วในหมวด “${c || 'ไม่มีหมวด'}”`)} />}
 
       {note && <p className="nb-sync nb-sync--ok" role="status">{note}</p>}
       {items.length === 0 && <p className="source-note sm-empty">{cat ? 'หมวดนี้ยังไม่มีข้อพระคัมภีร์' : 'ไม่มีข้อที่อยู่นอกหมวด'}</p>}

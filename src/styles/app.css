@@ -1700,3 +1700,7 @@ mark{background:#ffe38a;color:inherit;border-radius:3px;padding:0 .1rem}
 .in-card__src{margin:.3rem 0 0;font-size:.85rem;opacity:.75}
 .in-card__btns{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem;align-items:center}
 .in-none{display:flex;flex-direction:column;gap:.4rem;align-items:flex-start}
+
+/* ปุ่ม "เพิ่มข้อพระคัมภีร์" เด่นบนหน้ารายการหมวด */
+.sm-add--hero{border:2px solid var(--gold);background:rgba(212,175,55,.14)}
+.sm-add--hero .sm-add__head b{font-size:1.05rem}
