@@ -60,7 +60,7 @@ await p.getByRole('tab', { name: '🏷️ โลโก้' }).click(); await til
 await fillScale(p.locator('.sv-sl', { hasText: 'ซูมรูปในวง' }).locator('input'), 1.8, 0.5, 4); await p.click('#sv-logo-save-upd'); await settle()
 await tile('โลโก้ B').click(); await settle(); await tile('โลโก้ A').click(); await settle(); check((await prefs()).logoZoom === 1.8, 'update preset keeps the new fit (1.8×)')
 // ---- จำไว้หลังปิดแอป ----
-await p.reload(); await open(); check(await p.locator('.sv-logotile').count() === 3, 'presets survive reloading the app (stored on this device)')
+await p.reload(); await open(); await p.waitForFunction(() => document.querySelectorAll('.sv-logotile').length >= 3, null, { timeout: 8000 }).catch(() => {}); check(await p.locator('.sv-logotile').count() === 3, 'presets survive reloading the app (stored on this device)')
 await tile('โลโก้ B').click(); await settle(); check(Math.abs((await prefs()).logoX - 0.86) < 0.001, 'a reloaded preset still applies its position')
 // ---- ลบ ----
 await p.locator('[aria-label="ลบโลโก้ โลโก้ B"]').click(); await p.click('#sv-logo-del-yes'); await p.waitForFunction(() => document.querySelectorAll('.sv-logotile').length === 2)
